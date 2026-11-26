@@ -434,6 +434,16 @@ def test_update_without_new_release_still_upgrades_tools(env, monkeypatch):
     assert state.load()["tools"]["bili-cli"]["version"] == "3.0.0"
 
 
+def test_update_keeps_a_git_install_and_only_upgrades_tools(env, monkeypatch):
+    monkeypatch.setattr(manage, "update_check", lambda: {"current": "2.0.0", "latest": "2.0.1",
+                                                         "update_available": True})
+    monkeypatch.setattr(manage, "install_method", lambda: "uv")
+    monkeypatch.setattr(manage, "installed_from_git", lambda: True)
+    monkeypatch.setattr(manage.subprocess, "run", lambda *a, **k: pytest.fail("must not reinstall Agent Reach"))
+    out = manage.update()
+    assert out["upgraded"] is False and out["update_available"] is True
+
+
 # ── update notice ──
 
 

@@ -808,6 +808,16 @@ def install_method() -> str:
     return "other"
 
 
+def installed_from_git() -> bool:
+    """Installed from a git URL (a fork or a pinned commit): `update` must not replace it with a release."""
+    try:
+        from importlib.metadata import distribution
+
+        return "vcs_info" in json.loads(distribution("agent-reach").read_text("direct_url.json") or "{}")
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _source(version: str) -> str:
     return f"https://github.com/{REPO}/archive/refs/tags/v{version}.zip"
 
@@ -949,7 +959,7 @@ def update(check_only: bool = False) -> dict:
     method = install_method()
     if method == "other":
         return _move_to_uv(info)
-    if info["update_available"] and method != "editable":
+    if info["update_available"] and method != "editable" and not installed_from_git():
         cmd = upgrade_command(info["latest"])
         run = [tools.resolve("uv") or cmd[0], *cmd[1:]]
         try:
