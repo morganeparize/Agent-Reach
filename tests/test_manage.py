@@ -686,6 +686,18 @@ def test_skill_one_real_copy_linked_only_for_present_ais(env):
     assert len(state.load()["skill"]["links"]) == 2
 
 
+def test_skill_install_off_skips_setup_and_update(env):
+    home = home_dir()
+    (home / ".claude").mkdir()
+    manage.configure("skill-install", "off")
+    result = manage.place_skill()
+    assert result["skipped"] and not result["installed"]
+    assert not (home / ".agents" / "skills" / "agent-reach").exists()
+    assert not (home / ".claude" / "skills").exists()
+    with pytest.raises(ReachError):
+        manage.configure("skill-install", "no")
+
+
 def test_skill_replaces_our_old_copy_but_not_a_foreign_one(env):
     home = home_dir()
     ours = home / ".claude" / "skills" / "agent-reach"

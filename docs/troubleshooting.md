@@ -89,6 +89,16 @@ agent-reach configure browser-port 9333
 
 The setting is kept across updates. If the Agent Reach browser is open, it closes and reopens on the new port the next time it is used.
 
+## Keeping the skill out of your AIs
+
+`setup` and `update` install Agent Reach's skill into every AI they detect. On a machine where only a script should run Agent Reach, turn that off; the setting is kept across updates:
+
+```bash
+agent-reach configure skill-install off
+```
+
+This stops future installs only: remove an existing copy with `agent-reach skill unlink <skills-dir>` or by deleting `~/.agents/skills/agent-reach`.
+
 ## Still stuck
 
 - `agent-reach update` and try again.

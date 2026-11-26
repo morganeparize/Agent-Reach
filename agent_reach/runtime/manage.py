@@ -533,6 +533,10 @@ def _agent_for(skills_dir: Path) -> str:
 
 def place_skill() -> dict:
     """Write the real copy, link every detected AI, refresh recorded links/copies."""
+    from agent_reach.config import Config
+
+    if Config(read_only=True).get("skill_install") == "off":
+        return {**skill_status(), "skipped": True, "not_linked": [], "removed_old_copies": []}
     text = render_skill()
     _write_real_copy(text)
     data = state.load()
@@ -1012,7 +1016,7 @@ def uninstall(dry_run: bool = False) -> dict:
 # ── configure ──
 
 CONFIG_KEYS = {"groq-key": "groq_api_key", "openai-key": "openai_api_key", "proxy": "proxy", "github-token": "github_token",
-               "browser-port": "browser_port",
+               "browser-port": "browser_port", "skill-install": "skill_install",
 }
 
 
@@ -1030,5 +1034,7 @@ def configure(key: str, value: str) -> dict:
 
         if browser.watcher_running():  # our browser on the old port; it reopens on the new one when next used
             browser.stop()
+    if key == "skill-install" and value not in ("on", "off"):
+        raise ReachError(BAD_INPUT, "skill-install must be on or off")
     Config().set(CONFIG_KEYS[key], int(value) if key == "browser-port" else value)
     return {"key": key, "saved": True}
