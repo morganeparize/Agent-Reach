@@ -708,6 +708,15 @@ def test_skill_install_off_skips_setup_and_update(env):
         manage.configure("skill-install", "no")
 
 
+def test_skill_install_off_written_by_hand_unquoted_still_skips(env):
+    from agent_reach.config import Config
+
+    Config.CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    Config.CONFIG_FILE.write_text("skill_install: off\n")
+    assert manage.place_skill()["skipped"]
+    assert not (home_dir() / ".agents" / "skills" / "agent-reach").exists()
+
+
 def test_skill_replaces_our_old_copy_but_not_a_foreign_one(env):
     home = home_dir()
     ours = home / ".claude" / "skills" / "agent-reach"

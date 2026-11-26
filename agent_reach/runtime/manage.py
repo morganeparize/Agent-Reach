@@ -535,7 +535,8 @@ def place_skill() -> dict:
     """Write the real copy, link every detected AI, refresh recorded links/copies."""
     from agent_reach.config import Config
 
-    if Config(read_only=True).get("skill_install") == "off":
+    # A hand-written unquoted `off` loads from YAML as False.
+    if Config(read_only=True).get("skill_install") in ("off", False):
         return {**skill_status(), "skipped": True, "not_linked": [], "removed_old_copies": []}
     text = render_skill()
     _write_real_copy(text)
