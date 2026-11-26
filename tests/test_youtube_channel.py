@@ -82,7 +82,7 @@ def test_project_installs_official_ytdlp_default_dependencies():
     pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
     constraints = (root / "constraints.txt").read_text(encoding="utf-8")
 
-    assert '"yt-dlp[default]==2026.8.19"' in pyproject
+    assert '"yt-dlp[default,curl-cffi]==2026.8.19"' in pyproject
     assert "yt-dlp-ejs==0.8.0" in constraints
 
 
